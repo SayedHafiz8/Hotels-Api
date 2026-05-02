@@ -1,5 +1,5 @@
 import { check } from "express-validator";
-import {validatorMiddleware} from "../../middleWare/validateMidellWare.js";
+import {validatorMiddleware} from "../../middleware/validateMidellWare.js";
 
 
 export const getHotelValidate = [

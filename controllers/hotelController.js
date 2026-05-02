@@ -10,7 +10,9 @@ import ApiError from "../utils/ApiError.js";
 
 
 
-
+// @desc    Get list of hotels
+// @route   GET api/v1/hotels
+// @access  public
 export const getAll =asyncHandler(async (req, res, next) => {
     const page = +req.query.page || 1;
     const limit = +req.query.limit || 5;
@@ -29,7 +31,9 @@ export const getAll =asyncHandler(async (req, res, next) => {
 })
 
 
-
+// @desc    Create new hotel
+// @route   POST api/v1/hotels
+// @access  private
 export const creat =asyncHandler(async (req, res, next) => {
     
         const hotel =await Hotel.create(req.body);
@@ -43,6 +47,9 @@ export const creat =asyncHandler(async (req, res, next) => {
 });
         
 
+// @desc    Get specific hotel
+// @route   GET api/v1/hotels/:id
+// @access  public
 export const getById =asyncHandler(async (req, res, next) => {
     
     const id = req.params.id;
@@ -59,6 +66,9 @@ export const getById =asyncHandler(async (req, res, next) => {
     })
 })
 
+// @desc    Update specific hotel
+// @route   PATCH api/v1/hotels/:id
+// @access  private
 export const update =asyncHandler(async (req,res, next) => {
         
     const body = req.body;
@@ -77,6 +87,9 @@ export const update =asyncHandler(async (req,res, next) => {
 
 })
 
+// @desc    Delete specific hotel
+// @route   DELETE api/v1/hotels/:id
+// @access  private
 export const deleting = async (req, res, next) => {
     
     const {id} = req.params;
