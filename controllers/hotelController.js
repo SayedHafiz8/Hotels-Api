@@ -1,6 +1,7 @@
 import Hotel from "../models/hotelModel.js";
 import asyncHandler from "express-async-handler";
 import ApiError from "../utils/ApiError.js";
+import ApiFeature from "../utils/apiFeatures.js";
 
 
 
@@ -14,16 +15,26 @@ import ApiError from "../utils/ApiError.js";
 // @route   GET api/v1/hotels
 // @access  public
 export const getAll =asyncHandler(async (req, res, next) => {
-    const page = +req.query.page || 1;
-    const limit = +req.query.limit || 5;
-    const skip = (page - 1) * limit
-    const hotels = await Hotel.find().skip(skip).limit(limit);
+
+    let filterObject = {};
+    
+    const documentCount = await Hotel.countDocuments();
+    const features = new ApiFeature(Hotel.find(), req.query)
+    .filter(filterObject)
+    .sort()
+    .limitFields()
+    .search()
+    .paginate(documentCount);
+
+    const {query, pagination} = features
+    const hotels = await query
     if(!hotels){
         return next(new ApiError(`No hotels yet`, 404));
     }
     res.status(200).json({
         status: "Success",
         count: hotels.length,
+        pagination,
         data: {
             hotels
         }
@@ -101,4 +112,26 @@ export const deleting = async (req, res, next) => {
         status: "success"
     })
     
+}
+
+
+const getFinalFilterQuery =(queryObj) => {
+    const finalFilterQuery = {};
+    for(const key in queryObj){
+        const value = queryObj[key]
+        const match = key.match(/^(.*)\[(gte|gt|lte|lt)\]$/);
+
+        if(match){
+            const feildName = match[1];
+            const operator = `$${match[2]}`;
+
+            if(!finalFilterQuery[feildName]){
+                finalFilterQuery[feildName] = {};
+            }
+            finalFilterQuery[feildName][operator] = value;
+        }else{
+            finalFilterQuery[key] = value;
+        }
+    }
+    return finalFilterQuery;
 }

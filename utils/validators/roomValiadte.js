@@ -1,5 +1,6 @@
 import { check } from "express-validator";
 import { validatorMiddleware } from "../../middleware/validateMidellWare.js";
+import Hotel from "../../models/hotelModel.js";
 
 export const getRoomValidate = [
     check('id').isMongoId().withMessage("Invalid Hotel Id"),
@@ -13,7 +14,13 @@ export const createValidate = [
 
     check('price').isNumeric().withMessage("Un valid price"),
     check('hotel').notEmpty().withMessage('Room must belong to Hotel')
-    .isMongoId().withMessage("Invalid Hotel Id"),
+    .isMongoId().withMessage("Invalid Hotel Id").custom((val) => 
+        Hotel.findById(val).then((hotel)=>{
+            if(!hotel){
+                return Promise.reject(new Error(`No Hotel for this id: ${val}`))
+            }
+        })
+    ),
     validatorMiddleware
     
 ];

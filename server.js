@@ -17,13 +17,13 @@ dbConnection();
 
 
 const PORT = process.env.PORT;
-app.listen(PORT, "localhost", () => {
+const server = app.listen(PORT, "localhost", () => {
     console.log("Server is Running");
 });
 
 process.on("unhandledRejection", (err) => {
     console.log(`unhandledRejection Errors: ${err.name} | ${err.message}`);
-    app.close(() => {
+    server.close(() => {
         console.log("Shutting Down....");
         process.exit(1);
     })

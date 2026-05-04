@@ -1,6 +1,7 @@
 import Room from "../models/roomsModel.js";
 import ApiError from "../utils/ApiError.js";
 import asyncHandeller from "express-async-handler";
+import ApiFeature from "../utils/apiFeatures.js";
 
 export const setHotelIdToBody = (req, res, next) => {
     // Nested Router
@@ -30,16 +31,26 @@ export const create = asyncHandeller(async(req, res, next) => {
 // @route   GET api/v1/rooms
 // @access  public
 export const getAll = asyncHandeller(async(req, res, next) => {
-    const page = +req.query.page | 1;
-    const limit = +req.query.limit | 5;
-    const skip = (page -1) * limit;
 
     // **************Nested routes handeller*************
     let filterObject = {};
     if(req.params.hotelId) filterObject = {hotel: req.params.hotelId}
     // **************************************************
+
+
+    const documentCount = await Room.countDocuments();
+    const features = new ApiFeature(Room.find(), req.query)
+    .filter(filterObject)
+    .sort()
+    .limitFields()
+    .search()
+    .paginate(documentCount);
+
     
-    const rooms = await Room.find(filterObject).skip(skip).limit(limit);
+    const {query, pagination} = features
+
+    //Excute query
+    const rooms = await query;
     if(!rooms){
         return next(new ApiError(`No Rooms Added yet`, 404));
     }
@@ -47,6 +58,7 @@ export const getAll = asyncHandeller(async(req, res, next) => {
     res.status(200).json({
         status: "Success",
         count: rooms.length,
+        pagination,
         data: {
             rooms
         }
